@@ -476,6 +476,20 @@ class TestActivate:
         assert test_str == humanize.naturaltime(three_seconds)
 
 
+def test_locale_alias_uses_numeric_separators(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setitem(humanize.i18n._TRANSLATIONS, "fr", gettext.NullTranslations())
+    try:
+        humanize.i18n.activate("fr")
+        assert humanize.thousands_separator() == " "
+        assert humanize.decimal_separator() == ","
+        assert humanize.intcomma(1_234_567.89) == "1 234 567,89"
+        assert humanize.intword(1_200_000) == "1,2 million"
+    finally:
+        humanize.i18n.deactivate()
+
+
 @pytest.mark.parametrize(
     "locale", sorted(p.name for p in LOCALE_DIR.iterdir() if p.is_dir())
 )

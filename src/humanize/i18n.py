@@ -195,13 +195,29 @@ def _pgettext_noop(msgctxt: str, message: str) -> tuple[str, str]:
     return msgctxt, message
 
 
+def _get_separator(
+    separators: dict[str | None, str], locale: str | None, default: str
+) -> str:
+    if locale is None:
+        return default
+
+    import locale as locale_module
+
+    normalized = locale_module.normalize(locale)
+    base = normalized.split(".", 1)[0].split("@", 1)[0]
+    for candidate in (base, base.split("_", 1)[0], locale):
+        if candidate in separators:
+            return separators[candidate]
+    return default
+
+
 def thousands_separator() -> str:
     """Return the thousands separator for a locale, default to comma.
 
     Returns:
          str: Thousands separator.
     """
-    return _THOUSANDS_SEPARATOR.get(getattr(_CURRENT, "locale", None), ",")
+    return _get_separator(_THOUSANDS_SEPARATOR, getattr(_CURRENT, "locale", None), ",")
 
 
 def decimal_separator() -> str:
@@ -210,4 +226,4 @@ def decimal_separator() -> str:
     Returns:
          str: Decimal separator.
     """
-    return _DECIMAL_SEPARATOR.get(getattr(_CURRENT, "locale", None), ".")
+    return _get_separator(_DECIMAL_SEPARATOR, getattr(_CURRENT, "locale", None), ".")
