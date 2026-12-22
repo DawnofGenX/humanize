@@ -89,6 +89,10 @@ import humanize
         ([1024**2 - 1, True], "1.0 MiB"),
         ([1024**3 - 1, True], "1.0 GiB"),
         ([1024**2 - 1, False, True], "1.0M"),
+        # Integer formatting must not select a unit the exact value has not
+        # reached when log() rounds up at the boundary.
+        ([10**15 - 1, False, False, "%d"], "999 TB"),
+        ([1024**5 - 1, True, False, "%d"], "1023 TiB"),
     ],
 )
 def test_naturalsize(test_args: list[int] | list[int | bool], expected: str) -> None:

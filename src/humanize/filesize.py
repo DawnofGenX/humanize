@@ -100,6 +100,11 @@ def naturalsize(
     from math import log
 
     exp = int(min(log(abs_bytes, base), len(suffix)))
+    # log() can round up to the next integer at a unit boundary (for example,
+    # log(10**15 - 1, 1000) rounds to 5.0). Correct the exponent using the exact
+    # input so an integer format does not truncate to "0 PB".
+    while exp > 0 and abs_bytes < base**exp:
+        exp -= 1
     # The suffix is chosen from the unrounded byte count, but `format` rounds the
     # mantissa afterward; rounding can push it up to `base` (e.g. 999999 is
     # 999.999 kB, which formats to "1000.0 kB"). When that happens and a larger
